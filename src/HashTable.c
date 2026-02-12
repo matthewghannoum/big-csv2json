@@ -53,7 +53,6 @@ HashTable *makeHashTable(int numBins) {
 
 void addItem(HashTable *table, char *key, char *value) {
   int index = hash(key, table->size, "poly-roll");
-  // List listItem = table->items[index];
 
   NodeT *node = malloc(sizeof(NodeT));
 
