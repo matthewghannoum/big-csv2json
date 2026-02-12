@@ -56,3 +56,6 @@ dkms.conf
 
 # MAC OS
 .DS_Store
+
+# Project specific
+build/
