@@ -15,7 +15,7 @@ $(BUILD_DIR)/tests.o: $(TEST_DIR)/tests.c
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRC) -c $(TEST_DIR)/tests.c -o $(BUILD_DIR)/tests.o
 
-$(BUILD_DIR)/HashTable.o: $(SRC_DIR)/HashTable.c
+$(BUILD_DIR)/HashTable.o: $(SRC_DIR)/HashTable.c include/HashTable.h
 	$(CC) $(CFLAGS) $(TEST_SRC) -c $(SRC_DIR)/HashTable.c -o $(BUILD_DIR)/HashTable.o
 
 clean:
