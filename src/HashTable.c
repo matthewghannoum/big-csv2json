@@ -1,13 +1,9 @@
 #include <assert.h>
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// typedef struct {
-//   char *key;
-//   char *value;
-// } HashItem;
 
 typedef struct ValueNode {
   char *value;
@@ -24,9 +20,15 @@ typedef struct KeyNode {
 typedef KeyNodeT *List;
 
 typedef struct {
-  List *items;
+  List *bins; // array of KeyNode linked list
   int size;
 } HashTable;
+
+typedef struct {
+  bool foundKey;
+  char **values;
+  int numValues;
+} HashResult;
 
 int polyRollHash(char *string, int numBins) {
   int length = strlen(string);
@@ -52,14 +54,14 @@ HashTable *makeHashTable(int numBins) {
   assert(tableItems != NULL);
 
   HashTable *table = malloc(sizeof(HashTable));
-  table->items = tableItems;
+  table->bins = tableItems;
   table->size = numBins;
 
   return table;
 }
 
 KeyNodeT *addKeyNode(HashTable *table, int index, char *key) {
-  KeyNodeT *cur = table->items[index];
+  KeyNodeT *cur = table->bins[index];
 
   // search for existing key
   while (cur != NULL) {
@@ -76,7 +78,7 @@ KeyNodeT *addKeyNode(HashTable *table, int index, char *key) {
   keyNode->next = NULL;
 
   // insert at head if empty, else append
-  KeyNodeT **pp = &table->items[index];
+  KeyNodeT **pp = &table->bins[index];
   while (*pp != NULL)
     pp = &(*pp)->next;
   *pp = keyNode;
@@ -110,9 +112,56 @@ void addItem(HashTable *table, char *key, char *value) {
   keyNode->numValues++;
 }
 
+HashResult getValues(HashTable *ht, char *key) {
+  HashResult hr;
+
+  int index = hash(key, ht->size, "poly-roll");
+
+  KeyNodeT *keyNode = ht->bins[index];
+
+  if (keyNode == NULL) {
+    hr.foundKey = false;
+    hr.numValues = 0;
+    hr.values = NULL;
+    return hr;
+  }
+
+  while (keyNode->next != NULL) {
+    if (strcmp(keyNode->key, key))
+      break;
+    keyNode = keyNode->next;
+  }
+
+  if (keyNode->numValues == 0) {
+    hr.foundKey = false;
+    hr.numValues = 0;
+    hr.values = NULL;
+    return hr;
+  }
+
+  char **values = malloc(keyNode->numValues * sizeof(char *));
+  assert(values != NULL);
+
+  ValueNodeT *valueNode = keyNode->valueHead;
+  int valueIndex = 0;
+
+  while (valueNode != NULL) {
+    values[valueIndex] = valueNode->value;
+
+    valueNode = valueNode->next;
+    valueIndex++;
+  }
+
+  hr.foundKey = true;
+  hr.values = values;
+  hr.numValues = keyNode->numValues;
+
+  return hr;
+}
+
 void showHashTable(HashTable *table) {
   for (int i = 0; i < table->size; i++) {
-    KeyNodeT *keyNode = table->items[i];
+    KeyNodeT *keyNode = table->bins[i];
 
     if (keyNode == NULL)
       continue;
@@ -140,7 +189,7 @@ void showBinUsage(HashTable *table, int groupBinSize) {
   int groupSize = table->size / groupBinSize;
 
   for (int i = 0; i < table->size; i++) {
-    KeyNodeT *keyNode = table->items[i];
+    KeyNodeT *keyNode = table->bins[i];
 
     while (keyNode != NULL) {
       numItems[i / groupSize]++;
