@@ -15,8 +15,8 @@ typedef struct {
   char *value;
 } KeyValue;
 
-char *getRandomString() {
-  int length = (rand() % 31) + 1;
+char *getRandomString(int minLength, int maxLength) {
+  int length = (rand() % maxLength + 1) + minLength;
 
   char *string = malloc(length * sizeof(char));
   assert(string != NULL);
@@ -73,7 +73,23 @@ bool testKeyRetrieval(KeyValue *kvList, HashTable *ht) {
   return isTestPassed;
 }
 
-bool testNonKeyRejection(KeyValue *kvList, HashTable *ht);
+bool testNonKeyRejection(KeyValue *kvList, HashTable *ht) {
+  for (int i = 0; i < 10; i++) {
+    char *inValidKey =
+        getRandomString(40, 40); // keys inserted into ht were of max length 30
+
+    HashResult result = getValues(ht, inValidKey);
+
+    if (result.foundKey) {
+      printf("Test 2 Failed: Non-existent key found: %s\n", inValidKey);
+      return false;
+    }
+  }
+
+  printf("Test 2 Passed.\n");
+
+  return true;
+}
 
 int main() {
   srand(RAND_SEED);
@@ -84,7 +100,7 @@ int main() {
   assert(keys != NULL);
 
   for (int i = 0; i < NUM_KEYS; i++) {
-    keys[i] = getRandomString();
+    keys[i] = getRandomString(1, 30);
   }
 
   KeyValue *kvs = malloc(NUM_ITEMS * sizeof(KeyValue));
@@ -93,7 +109,7 @@ int main() {
   for (int i = 0; i < NUM_ITEMS; i++) {
     KeyValue kv;
     kv.key = keys[rand() % NUM_KEYS];
-    kv.value = getRandomString();
+    kv.value = getRandomString(1, 30);
     kvs[i] = kv;
   }
 
@@ -116,6 +132,10 @@ int main() {
   printf("\n");
 
   testKeyRetrieval(kvs, ht);
+
+  printf("\n");
+
+  testNonKeyRejection(kvs, ht);
 
   return 0;
 }
