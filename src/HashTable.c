@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../include/HashTable.h"
+
 typedef struct ValueNode {
   char *value;
   struct ValueNode *next;
@@ -19,16 +21,10 @@ typedef struct KeyNode {
 
 typedef KeyNodeT *List;
 
-typedef struct {
+struct HashTable {
   List *bins; // array of KeyNode linked list
   int size;
-} HashTable;
-
-typedef struct {
-  bool foundKey;
-  char **values;
-  int numValues;
-} HashResult;
+};
 
 int polyRollHash(char *string, int numBins) {
   int length = strlen(string);
@@ -43,7 +39,7 @@ int polyRollHash(char *string, int numBins) {
 }
 
 int hash(char *string, int numBins, char *algorithm) {
-  if (strcmp(algorithm, "poly-roll"))
+  if (strcmp(algorithm, "poly-roll") == 0)
     return polyRollHash(string, numBins);
 
   return polyRollHash(string, numBins); // default
@@ -73,8 +69,9 @@ KeyNodeT *addKeyNode(HashTable *table, int index, char *key) {
   // not found: append new node
   KeyNodeT *keyNode = malloc(sizeof(KeyNodeT));
   assert(keyNode != NULL);
-  keyNode->key = key;
+  keyNode->key = strdup(key);
   keyNode->numValues = 0;
+  keyNode->valueHead = NULL;
   keyNode->next = NULL;
 
   // insert at head if empty, else append
@@ -94,7 +91,7 @@ void addItem(HashTable *table, char *key, char *value) {
   ValueNodeT *newValueNode = malloc(sizeof(ValueNodeT));
   assert(newValueNode != NULL);
 
-  newValueNode->value = value;
+  newValueNode->value = strdup(value);
   newValueNode->next = NULL;
 
   if (keyNode->valueHead == NULL) {
@@ -119,20 +116,13 @@ HashResult getValues(HashTable *ht, char *key) {
 
   KeyNodeT *keyNode = ht->bins[index];
 
-  if (keyNode == NULL) {
-    hr.foundKey = false;
-    hr.numValues = 0;
-    hr.values = NULL;
-    return hr;
-  }
-
-  while (keyNode->next != NULL) {
-    if (strcmp(keyNode->key, key))
+  while (keyNode != NULL) {
+    if (strcmp(keyNode->key, key) == 0)
       break;
     keyNode = keyNode->next;
   }
 
-  if (keyNode->numValues == 0) {
+  if (keyNode == NULL) {
     hr.foundKey = false;
     hr.numValues = 0;
     hr.values = NULL;
@@ -168,17 +158,17 @@ void showHashTable(HashTable *table) {
 
     printf("Index/Hash %d:\n", i);
 
-    while (keyNode->next != NULL) {
+    while (keyNode != NULL) {
+      printf("\tKey: %s\n", keyNode->key);
+
+      ValueNodeT *valueNode = keyNode->valueHead;
+
+      while (valueNode != NULL) {
+        printf("\t\tValue: %s\n", valueNode->value);
+        valueNode = valueNode->next;
+      }
+
       keyNode = keyNode->next;
-    }
-
-    printf("\tKey: %s\n", keyNode->key);
-
-    ValueNodeT *valueNode = keyNode->valueHead;
-
-    while (valueNode != NULL) {
-      printf("\t\tValue: %s\n", valueNode->value);
-      valueNode = valueNode->next;
     }
   }
 }
