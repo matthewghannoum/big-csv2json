@@ -4,17 +4,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct {
-  char *key;
+// typedef struct {
+//   char *key;
+//   char *value;
+// } HashItem;
+
+typedef struct ValueNode {
   char *value;
-} HashItem;
+  struct ValueNode *next;
+} ValueNodeT;
 
-typedef struct Node {
-  HashItem item;
-  struct Node *next;
-} NodeT;
+typedef struct KeyNode {
+  char *key;
+  int numValues;
+  ValueNodeT *valueHead;
+  struct KeyNode *next;
+} KeyNodeT;
 
-typedef NodeT *List;
+typedef KeyNodeT *List;
 
 typedef struct {
   List *items;
@@ -51,44 +58,78 @@ HashTable *makeHashTable(int numBins) {
   return table;
 }
 
+KeyNodeT *addKeyNode(HashTable *table, int index, char *key) {
+  KeyNodeT *cur = table->items[index];
+
+  // search for existing key
+  while (cur != NULL) {
+    if (strcmp(cur->key, key) == 0)
+      return cur;
+    cur = cur->next;
+  }
+
+  // not found: append new node
+  KeyNodeT *keyNode = malloc(sizeof(KeyNodeT));
+  assert(keyNode != NULL);
+  keyNode->key = key;
+  keyNode->numValues = 0;
+  keyNode->next = NULL;
+
+  // insert at head if empty, else append
+  KeyNodeT **pp = &table->items[index];
+  while (*pp != NULL)
+    pp = &(*pp)->next;
+  *pp = keyNode;
+
+  return keyNode;
+}
+
 void addItem(HashTable *table, char *key, char *value) {
   int index = hash(key, table->size, "poly-roll");
 
-  NodeT *node = malloc(sizeof(NodeT));
+  KeyNodeT *keyNode = addKeyNode(table, index, key);
 
-  HashItem item;
-  item.key = key;
-  item.value = value;
+  ValueNodeT *newValueNode = malloc(sizeof(ValueNodeT));
+  assert(newValueNode != NULL);
 
-  node->item = item;
+  newValueNode->value = value;
+  newValueNode->next = NULL;
 
-  if (table->items[index] == NULL) {
-    table->items[index] = node;
-    return;
+  if (keyNode->valueHead == NULL) {
+    keyNode->valueHead = newValueNode;
+  } else {
+    ValueNodeT *valueNode = keyNode->valueHead;
+
+    while (valueNode->next != NULL) {
+      valueNode = valueNode->next;
+    }
+
+    valueNode->next = newValueNode;
   }
 
-  NodeT *currentNode = table->items[index];
-
-  while (currentNode->next != NULL) {
-    currentNode = currentNode->next;
-  }
-
-  currentNode->next = node;
+  keyNode->numValues++;
 }
 
 void showHashTable(HashTable *table) {
   for (int i = 0; i < table->size; i++) {
-    NodeT *currentNode = table->items[i];
+    KeyNodeT *keyNode = table->items[i];
 
-    if (currentNode == NULL)
+    if (keyNode == NULL)
       continue;
 
     printf("Index/Hash %d:\n", i);
 
-    while (currentNode != NULL) {
-      printf("\tKey: %s | Value: %s\n", currentNode->item.key,
-             currentNode->item.value);
-      currentNode = currentNode->next;
+    while (keyNode->next != NULL) {
+      keyNode = keyNode->next;
+    }
+
+    printf("\tKey: %s\n", keyNode->key);
+
+    ValueNodeT *valueNode = keyNode->valueHead;
+
+    while (valueNode != NULL) {
+      printf("\t\tValue: %s\n", valueNode->value);
+      valueNode = valueNode->next;
     }
   }
 }
@@ -99,15 +140,15 @@ void showBinUsage(HashTable *table, int groupBinSize) {
   int groupSize = table->size / groupBinSize;
 
   for (int i = 0; i < table->size; i++) {
-    NodeT *currentNode = table->items[i];
+    KeyNodeT *keyNode = table->items[i];
 
-    while (currentNode != NULL) {
+    while (keyNode != NULL) {
       numItems[i / groupSize]++;
-      currentNode = currentNode->next;
+      keyNode = keyNode->next;
     }
   }
 
-  printf("Number of items per bin:\n");
+  printf("Number of keys per bin:\n");
 
   for (int i = 0; i < groupBinSize; i++) {
     printf("| Bins %d to %d: %d\n", i * groupSize, ((i + 1) * groupSize) - 1,
