@@ -59,3 +59,4 @@ dkms.conf
 
 # Project specific
 build/
+data/
