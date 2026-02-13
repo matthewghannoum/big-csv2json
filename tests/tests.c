@@ -35,7 +35,7 @@ bool testKeyRetrieval(KeyValue *kvList, HashTable *ht) {
 
   for (int i = 0; i < NUM_ITEMS; i++) {
     KeyValue kv = kvList[i];
-    printf("Number: %d | Key: %s | Value: %s\n", i, kv.key, kv.value);
+    // printf("Number: %d | Key: %s | Value: %s\n", i, kv.key, kv.value);
 
     HashResult result = getValues(ht, kv.key);
 
