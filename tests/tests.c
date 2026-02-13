@@ -1,6 +1,8 @@
 #include <assert.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "../include/HashTable.h"
 
@@ -26,6 +28,52 @@ char *getRandomString() {
 
   return string;
 }
+
+bool testKeyRetrieval(KeyValue *kvList, HashTable *ht) {
+  int numKeysMissing = 0;
+  int numValuesMissing = 0;
+
+  for (int i = 0; i < NUM_ITEMS; i++) {
+    KeyValue kv = kvList[i];
+    printf("Number: %d | Key: %s | Value: %s\n", i, kv.key, kv.value);
+
+    HashResult result = getValues(ht, kv.key);
+
+    if (!result.foundKey) {
+      printf("Key not found.\n");
+      numKeysMissing++;
+      continue;
+    }
+
+    bool isFoundValue = false;
+
+    for (int j = 0; j < result.numValues; j++) {
+      if (strcmp(result.values[j], kv.value) == 0) {
+        isFoundValue = true;
+        break;
+      }
+    }
+
+    if (!isFoundValue) {
+      printf("Value not found.\n");
+      numValuesMissing++;
+    }
+  }
+
+  bool isTestPassed = numKeysMissing == 0 && numValuesMissing == 0;
+
+  if (isTestPassed) {
+    printf("Test 1 Passed.\n");
+  } else {
+    printf("Test 1 Failed:\nNumber of keys missing: %d | Number of values "
+           "missing: %d.\n",
+           numKeysMissing, numValuesMissing);
+  }
+
+  return isTestPassed;
+}
+
+bool testNonKeyRejection(KeyValue *kvList, HashTable *ht);
 
 int main() {
   srand(RAND_SEED);
@@ -64,6 +112,10 @@ int main() {
   printf("\n");
 
   showBinUsage(ht, 10);
+
+  printf("\n");
+
+  testKeyRetrieval(kvs, ht);
 
   return 0;
 }
