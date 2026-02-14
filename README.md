@@ -1,5 +1,10 @@
 # CSV2JSON
 
+## Projects Goals
+
+1. Create a CLI utility to quickly and easily produce a JSON file that maps a key field to a value field from an input CSV file.
+2. Add a conversative memory mode that limits the memory required to run this utility by implementing strategies such as batching and being more proactive with freeing memory. This will enable large datasets to be easily processed.
+
 ## Hash Table Implementation
 
 The hash table is one of the core data structures this utility relies on as it enables a key, from the specified key field to be uniquely\* mapped to a list of values, with very quick insertion and access.
