@@ -5,6 +5,61 @@
 #include "../include/FieldMatchState.h"
 #include "../include/Flags.h"
 
+bool processFirstLine(FILE *fptr, char *keyField, char *valueField) {
+  int keyFieldPosition = -1;
+  int valueFieldPosition = -1;
+  int currentPosition = 0;
+
+  FieldMatchState *kFieldState = makeFieldMatchState(keyField);
+  FieldMatchState *vFieldState = makeFieldMatchState(valueField);
+
+  bool isKFieldValid;
+  bool isVFeildValid;
+
+  char ch;
+  // Reading file character by character
+  while ((ch = fgetc(fptr)) != '\n') {
+    // printf("%c", ch);
+
+    if (ch != ',') {
+      isKFieldValid = checkSubstrValid(kFieldState, ch);
+      isVFeildValid = checkSubstrValid(vFieldState, ch);
+    } else {
+      if (keyFieldPosition == -1) {
+        if (isKFieldValid) {
+          keyFieldPosition = currentPosition;
+        } else {
+          resetFieldMatchState(kFieldState);
+        }
+      }
+
+      if (valueFieldPosition == -1) {
+        if (isVFeildValid) {
+          valueFieldPosition = currentPosition;
+        } else {
+          resetFieldMatchState(vFieldState);
+        }
+      }
+
+      currentPosition++;
+    }
+  }
+
+  if (keyFieldPosition == -1) {
+    fprintf(stderr, "Error: Could not find key field in csv.\n");
+    return false;
+  }
+
+  if (valueFieldPosition == -1) {
+    fprintf(stderr, "Error: Could not find value field in csv.\n");
+    return false;
+  }
+
+  printf("%d %d\n", keyFieldPosition, valueFieldPosition);
+
+  return true;
+}
+
 int main(int argc, char *argv[]) {
   if (argc != 4) {
     fprintf(stderr, "Error: Invalid flag(s).\n");
@@ -99,66 +154,9 @@ int main(int argc, char *argv[]) {
 
   printf("%s %s %s %s \n", keyField, valueField, filePath, targetDir);
 
-  int keyFieldPosition = -1;
-  int valueFieldPosition = -1;
-  int currentPosition = 0;
-  bool isFirstLine = true;
-
-  FieldMatchState *kFieldState = makeFieldMatchState(keyField);
-  FieldMatchState *vFieldState = makeFieldMatchState(valueField);
-
-  bool isKFieldValid;
-  bool isVFeildValid;
-
-  // Character that store the read
-  // character
-  char ch;
-
-  // Opening file in reading mode
   FILE *fptr = fopen(filePath, "r");
 
-  // Reading file character by character
-  while ((ch = fgetc(fptr)) != EOF) {
-    // printf("%c", ch);
-
-    if (ch != ',') {
-      isKFieldValid = checkSubstrValid(kFieldState, ch);
-      isVFeildValid = checkSubstrValid(vFieldState, ch);
-    } else {
-      if (keyFieldPosition == -1) {
-        if (isKFieldValid) {
-          keyFieldPosition = currentPosition;
-        } else {
-          resetFieldMatchState(kFieldState);
-        }
-      }
-
-      if (valueFieldPosition == -1) {
-        if (isVFeildValid) {
-          valueFieldPosition = currentPosition;
-        } else {
-          resetFieldMatchState(vFieldState);
-        }
-      }
-
-      currentPosition++;
-    }
-
-    if (isFirstLine && ch == '\n') {
-      if (keyFieldPosition == -1) {
-        fprintf(stderr, "Error: Could not find key field in csv.\n");
-        return 1;
-      }
-
-      if (valueFieldPosition == -1) {
-        fprintf(stderr, "Error: Could not find value field in csv.\n");
-        return 1;
-      }
-
-      printf("%d %d\n", keyFieldPosition, valueFieldPosition);
-      break;
-    }
-  }
+  processFirstLine(fptr, keyField, valueField);
 
   return 0;
 }
