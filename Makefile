@@ -7,6 +7,10 @@ TEST_DIR := tests
 
 OBJS := $(BUILD_DIR)/tests.o $(BUILD_DIR)/HashTable.o
 
+$(BUILD_DIR)/csv2json: $(SRC_DIR)/main.c
+	mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $(BUILD_DIR)/csv2json $(SRC_DIR)/main.c
+
 $(BUILD_DIR)/tests: $(OBJS)
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(OBJS) -o $(BUILD_DIR)/tests
