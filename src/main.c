@@ -35,7 +35,7 @@ FirstLineResult processFirstLine(FILE *fptr, char *keyField, char *valueField) {
     for (int i = 0; i < strlen(buffer); i++) {
       char ch = buffer[i];
 
-      if (ch != ',') {
+      if (ch != ',' && ch != '\n') {
         isKFieldValid = checkSubstrValid(kFieldState, ch);
         isVFeildValid = checkSubstrValid(vFieldState, ch);
       } else {
@@ -168,6 +168,7 @@ int main(int argc, char *argv[]) {
   }
 
   char *targetDir = malloc(lastBackSlashIndex + 1 * sizeof(char));
+  assert(targetDir != NULL);
 
   for (int i = 0; i < lastBackSlashIndex; i++)
     targetDir[i] = filePath[i];
@@ -204,12 +205,7 @@ int main(int argc, char *argv[]) {
 
       if (ch == ',') {
         commaIndex++;
-      } else {
-        if (commaIndex == kFieldPos)
-          appendChar(keyStr, ch);
-
-        if (commaIndex == vFieldPos)
-          appendChar(valueStr, ch);
+        continue;
       }
 
       if (ch == '\n') {
@@ -225,7 +221,14 @@ int main(int argc, char *argv[]) {
         valueStr = makeLLString();
 
         commaIndex = 0;
+        continue;
       }
+
+      if (commaIndex == kFieldPos)
+        appendChar(keyStr, ch);
+
+      if (commaIndex == vFieldPos)
+        appendChar(valueStr, ch);
     }
   }
 
