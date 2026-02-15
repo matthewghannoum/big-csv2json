@@ -156,24 +156,19 @@ int main(int argc, char *argv[]) {
   }
 
   int filePathLength = strlen(filePath);
-  int lastBackSlashIndex = -1;
 
-  for (int i = filePathLength - 1; i >= 0; i--) {
-    char c = filePath[i];
+  char *targetFilePath = malloc((filePathLength + 2) * sizeof(char));
+  assert(targetFilePath != NULL);
 
-    if (c == '/') {
-      lastBackSlashIndex = i;
-      break;
-    }
-  }
+  for (int i = 0; i < filePathLength - 3; i++)
+    targetFilePath[i] = filePath[i];
 
-  char *targetDir = malloc(lastBackSlashIndex + 1 * sizeof(char));
-  assert(targetDir != NULL);
+  char *ext = "json";
 
-  for (int i = 0; i < lastBackSlashIndex; i++)
-    targetDir[i] = filePath[i];
+  for (int i = filePathLength - 3; i < filePathLength + 1; i++)
+    targetFilePath[i] = ext[i - (filePathLength - 3)];
 
-  targetDir[lastBackSlashIndex] = '\0';
+  targetFilePath[filePathLength + 1] = '\0';
 
   FILE *fptr = fopen(filePath, "r");
 
@@ -236,7 +231,7 @@ int main(int argc, char *argv[]) {
 
   showHashTable(ht);
 
-  hashTableToJson(ht, targetDir);
+  hashTableToJson(ht, targetFilePath);
 
   return 0;
 }
