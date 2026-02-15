@@ -244,9 +244,6 @@ void hashTableToJson(HashTable *ht, char *filePath) {
       if (i != lastNonEmptyIndex || keyCur->next != NULL)
         fputc(',', fptr);
 
-      // if (i != size - 1)
-      //   fputc(',', fptr);
-
       fputc('\n', fptr);
 
       keyCur = keyCur->next;
