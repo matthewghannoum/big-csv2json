@@ -6,7 +6,7 @@ SRC_DIR := src
 TEST_DIR := tests
 
 TEST_OBJS := $(BUILD_DIR)/tests.o $(BUILD_DIR)/HashTable.o
-SRC_OBJS := $(BUILD_DIR)/csv2json.o $(BUILD_DIR)/Flags.o $(BUILD_DIR)/FieldMatchState.o
+SRC_OBJS := $(BUILD_DIR)/csv2json.o $(BUILD_DIR)/Flags.o $(BUILD_DIR)/FieldMatchState.o $(BUILD_DIR)/LLString.o $(BUILD_DIR)/HashTable.o
 
 # build csv2json executable
 
@@ -25,6 +25,10 @@ $(BUILD_DIR)/Flags.o: $(SRC_DIR)/Flags.c include/Flags.h
 $(BUILD_DIR)/FieldMatchState.o: $(SRC_DIR)/FieldMatchState.c
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $(SRC_DIR)/FieldMatchState.c -o $(BUILD_DIR)/FieldMatchState.o
+
+$(BUILD_DIR)/LLString.o: $(SRC_DIR)/LLString.c
+	mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $(SRC_DIR)/LLString.c -o $(BUILD_DIR)/LLString.o
 
 # build test executable
 
