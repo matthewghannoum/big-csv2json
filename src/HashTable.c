@@ -206,6 +206,24 @@ int indexOfLastNonEmptyBin(HashTable *ht) {
   return index;
 }
 
+int valueType(char *value) {
+  char *endptr1;
+
+  strtol(value, &endptr1, 10);
+
+  if (!(endptr1 == value || *endptr1 != '\0'))
+    return 1; // int
+
+  char *endptr2;
+
+  strtof(value, &endptr2);
+
+  if (value != endptr2)
+    return 2; // float
+
+  return 3; // string
+}
+
 void hashTableToJson(HashTable *ht, char *filePath) {
   FILE *fptr = fopen(strcat(filePath, "/output.json"), "w");
 
@@ -229,7 +247,11 @@ void hashTableToJson(HashTable *ht, char *filePath) {
       ValueNodeT *valCur = keyCur->valueHead;
 
       while (valCur != NULL) {
-        fprintf(fptr, "\t\t\"%s\"", valCur->value);
+        if (valueType(valCur->value) == 3) {
+          fprintf(fptr, "\t\t\"%s\"", valCur->value);
+        } else {
+          fprintf(fptr, "\t\t%s", valCur->value);
+        }
 
         if (valCur->next != NULL)
           fputc(',', fptr);
