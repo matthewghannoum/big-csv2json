@@ -225,7 +225,7 @@ int valueType(char *value) {
 }
 
 void hashTableToJson(HashTable *ht, char *filePath) {
-  FILE *fptr = fopen(strcat(filePath, "/output.json"), "w");
+  FILE *fptr = fopen(filePath, "w");
 
   if (fptr == NULL) {
     fprintf(stderr, "Error: Target file could not written to.");
