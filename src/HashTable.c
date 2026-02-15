@@ -194,3 +194,64 @@ void showBinUsage(HashTable *table, int groupBinSize) {
            numItems[i]);
   }
 }
+
+int indexOfLastNonEmptyBin(HashTable *ht) {
+  int index = -1;
+
+  for (int i = 0; i < ht->size; i++) {
+    if (ht->bins[i] != NULL)
+      index = i;
+  }
+
+  return index;
+}
+
+void hashTableToJson(HashTable *ht, char *filePath) {
+  FILE *fptr = fopen(strcat(filePath, "/output.json"), "w");
+
+  if (fptr == NULL) {
+    fprintf(stderr, "Error: Target file could not written to.");
+    exit(1);
+  }
+
+  fputs("{\n", fptr);
+
+  int size = ht->size;
+
+  int lastNonEmptyIndex = indexOfLastNonEmptyBin(ht);
+
+  for (int i = 0; i < size; i++) {
+    KeyNodeT *keyCur = ht->bins[i];
+
+    while (keyCur != NULL) {
+      fprintf(fptr, "\t\"%s\": [\n", keyCur->key);
+
+      ValueNodeT *valCur = keyCur->valueHead;
+
+      while (valCur != NULL) {
+        fprintf(fptr, "\t\t\"%s\"", valCur->value);
+
+        if (valCur->next != NULL)
+          fputc(',', fptr);
+
+        fputc('\n', fptr);
+
+        valCur = valCur->next;
+      }
+
+      fputs("\t]", fptr);
+
+      if (i != lastNonEmptyIndex || keyCur->next != NULL)
+        fputc(',', fptr);
+
+      // if (i != size - 1)
+      //   fputc(',', fptr);
+
+      fputc('\n', fptr);
+
+      keyCur = keyCur->next;
+    }
+  }
+
+  fputs("}", fptr);
+}

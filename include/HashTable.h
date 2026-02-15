@@ -19,4 +19,6 @@ void showHashTable(HashTable *table);
 
 void showBinUsage(HashTable *table, int groupBinSize);
 
+void hashTableToJson(HashTable *ht, char *filePath);
+
 #endif
