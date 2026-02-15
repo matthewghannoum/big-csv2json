@@ -233,5 +233,7 @@ int main(int argc, char *argv[]) {
 
   showHashTable(ht);
 
+  hashTableToJson(ht, targetDir);
+
   return 0;
 }
