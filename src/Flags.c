@@ -67,10 +67,6 @@ Flags getAllFlags(int argc, char *argv[]) {
     exit(1);
   }
 
-  // char *keyField;
-  // char *valueField;
-  // char *filePath;
-
   FlagResult flag1 = getFlag(argv[1]);
   FlagResult flag2 = getFlag(argv[2]);
   FlagResult flag3 = getFlag(argv[3]);
