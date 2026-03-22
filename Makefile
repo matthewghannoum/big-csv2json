@@ -5,6 +5,8 @@ BUILD_DIR := build
 SRC_DIR := src
 TEST_DIR := tests
 
+all: $(BUILD_DIR)/csv2json $(BUILD_DIR)/tests
+
 TEST_OBJS := $(BUILD_DIR)/tests.o $(BUILD_DIR)/HashTable.o
 SRC_OBJS := $(BUILD_DIR)/csv2json.o $(BUILD_DIR)/Flags.o $(BUILD_DIR)/FieldMatchState.o $(BUILD_DIR)/LLString.o $(BUILD_DIR)/HashTable.o
 
