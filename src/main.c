@@ -83,85 +83,15 @@ FirstLineResult processFirstLine(FILE *fptr, char *keyField, char *valueField) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc != 4) {
-    fprintf(stderr, "Error: Invalid flag(s).\n");
-    return 1;
-  }
+  Flags flags = getAllFlags(argc, argv);
 
-  char *keyField;
-  char *valueField;
-  char *filePath;
-
-  FlagResult flag1 = getFlag(argv[1]);
-  FlagResult flag2 = getFlag(argv[2]);
-  FlagResult flag3 = getFlag(argv[3]);
-
-  if (!flag1.isContainFlag || !flag2.isContainFlag) {
-    fprintf(stderr, "Error: Invalid flag(s).\n");
-    return 1;
-  }
-
-  if (strcmp(flag1.name, "key-field") != 0 &&
-      strcmp(flag2.name, "key-field") != 0 &&
-      strcmp(flag3.name, "key-field") != 0) {
-    printf("s %s\n", flag1.name);
-    fprintf(stderr, "Error: Key field is missing.\n");
-    return 1;
-  }
-
-  if (strcmp(flag1.name, "value-field") != 0 &&
-      strcmp(flag2.name, "value-field") != 0 &&
-      strcmp(flag3.name, "value-field") != 0) {
-    fprintf(stderr, "Error: Value field is missing.\n");
-    return 1;
-  }
-
-  if (strcmp(flag1.name, "file-path") != 0 &&
-      strcmp(flag2.name, "file-path") != 0 &&
-      strcmp(flag3.name, "file-path") != 0) {
-    fprintf(stderr, "Error: Value field is missing.\n");
-    return 1;
-  }
-
-  if (strcmp(flag1.name, "key-field") == 0) {
-    keyField = flag1.value;
-
-    if (strcmp(flag2.name, "value-field") == 0) {
-      valueField = flag2.value;
-      filePath = flag3.value;
-    } else {
-      valueField = flag3.value;
-      filePath = flag2.value;
-    }
-  } else if (strcmp(flag2.name, "key-field") == 0) {
-    keyField = flag2.value;
-
-    if (strcmp(flag1.name, "value-field") == 0) {
-      valueField = flag1.value;
-      filePath = flag3.value;
-    } else {
-      valueField = flag3.value;
-      filePath = flag1.value;
-    }
-  } else {
-    keyField = flag3.value;
-
-    if (strcmp(flag1.name, "value-field") == 0) {
-      valueField = flag1.value;
-      filePath = flag2.value;
-    } else {
-      valueField = flag2.value;
-      filePath = flag1.value;
-    }
-  }
-
-  int filePathLength = strlen(filePath);
+  int filePathLength = strlen(flags.filePath);
 
   char *targetFilePath = malloc((filePathLength + 2) * sizeof(char));
   assert(targetFilePath != NULL);
 
   for (int i = 0; i < filePathLength - 3; i++)
-    targetFilePath[i] = filePath[i];
+    targetFilePath[i] = flags.filePath[i];
 
   char *ext = "json";
 
@@ -170,14 +100,15 @@ int main(int argc, char *argv[]) {
 
   targetFilePath[filePathLength + 1] = '\0';
 
-  FILE *fptr = fopen(filePath, "r");
+  FILE *fptr = fopen(flags.filePath, "r");
 
   if (fptr == NULL) {
     printf("Failed to open file.\n");
     return 1;
   }
 
-  FirstLineResult flResult = processFirstLine(fptr, keyField, valueField);
+  FirstLineResult flResult =
+      processFirstLine(fptr, flags.keyField, flags.valueField);
 
   if (!flResult.isValidFields)
     return 1;
